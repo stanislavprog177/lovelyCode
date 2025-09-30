@@ -1,0 +1,42 @@
+import { useTranslation } from "next-i18next";
+import { GetStaticPropsContext } from "next";
+import { serverSideTranslations } from "next-i18next/serverSideTranslations";
+
+import MainLayout from "../widgets/Layout/MainLayout";
+import SeoHead from "../shared/components/SeoHead";
+import SecondaryNav from "../widgets/mainPage/SecondaryContentWidget/components/SecondaryNav";
+import useIsAuthStrict from "../shared/hooks/useIsAuthStrict";
+import ErrorByStatusWidget from "../widgets/auth/ErrorByStatusWidget";
+import st from "./page/style.module.less";
+
+export async function getStaticProps(context: GetStaticPropsContext) {
+	const locale = context.locale || "en";
+
+	return {
+		props: {
+			...(await serverSideTranslations(locale, ["common"])),
+		},
+	};
+}
+
+const Custom404 = () => {
+	const isAuth = useIsAuthStrict();
+	const { t } = useTranslation("common");
+
+	return (
+		<MainLayout isAuth={isAuth}>
+			<SeoHead title={t("notFoundPageTitle")} />
+
+			<main className={st.pageContent}>
+				ы
+				<ErrorByStatusWidget status={404} />
+			</main>
+
+			<aside className={st.aside}>
+				<SecondaryNav />
+			</aside>
+		</MainLayout>
+	);
+};
+
+export default Custom404;
